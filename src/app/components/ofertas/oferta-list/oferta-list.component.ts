@@ -1,7 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { OfertaService } from '../../../services/oferta.service'; 
-import { Oferta } from '../../../models/oferta.model'; 
+import { OfertaService } from '../../../services/oferta.service';
+import { Oferta } from '../../../models/oferta.model';
+
+
 
 @Component({
   selector: 'app-oferta-list',
@@ -12,8 +14,10 @@ import { Oferta } from '../../../models/oferta.model';
 })
 export class OfertaListComponent implements OnInit {
   private ofertaService = inject(OfertaService);
-  
+
+
   ofertas: Oferta[] = [];
+
 
   ngOnInit() {
     this.cargarOfertas();
@@ -30,4 +34,6 @@ export class OfertaListComponent implements OnInit {
       }
     });
   }
+
+
 }

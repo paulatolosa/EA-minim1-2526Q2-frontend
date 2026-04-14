@@ -4,6 +4,8 @@ import { OfertaService } from '../../../services/oferta.service';
 import { Oferta } from '../../../models/oferta.model';
 import { SearchInputComponent } from '../../shared/search-input/search-input.component';
 import { OfertaFormComponent } from './oferta-form/oferta-form.component';
+import { ResenaService } from '../../../services/resena.service';
+import { Resena } from '../../../models/resena.model';
 
 @Component({
   selector: 'app-ofertas-admin',
@@ -14,6 +16,7 @@ import { OfertaFormComponent } from './oferta-form/oferta-form.component';
 })
 export class Ofertas implements OnInit {
   private ofertaService = inject(OfertaService);
+  private resenaService = inject(ResenaService);
 
   // Base data signals
   ofertas = signal<Oferta[]>([]);
@@ -30,6 +33,12 @@ export class Ofertas implements OnInit {
   // DRAWER STATE
   drawerOpen = signal<boolean>(false);
   drawerOferta = signal<Oferta | null>(null);
+
+  // REVIEWS STATE
+  reviewsModalOpen = signal<boolean>(false);
+  activeReviews = signal<Resena[]>([]);
+  isLoadingReviews = signal<boolean>(false);
+  reviewsOfertaId = signal<string | null>(null);
 
   // COMPUTEDS
   isAllSelected = computed(() => {
@@ -219,5 +228,42 @@ export class Ofertas implements OnInit {
         return [guardada, ...actuales];
       }
     });
+  }
+
+  // REVIEWS METHODS
+  abrirReviews(ofertaId: string): void {
+    this.reviewsOfertaId.set(ofertaId);
+    this.reviewsModalOpen.set(true);
+    this.isLoadingReviews.set(true);
+    this.resenaService.getResenasByOferta(ofertaId).subscribe({
+      next: (data) => {
+        this.activeReviews.set(data);
+        this.isLoadingReviews.set(false);
+      },
+      error: (err) => {
+        console.error('Error fetching reviews:', err);
+        this.isLoadingReviews.set(false);
+      }
+    });
+  }
+
+  cerrarReviews(): void {
+    this.reviewsModalOpen.set(false);
+    this.activeReviews.set([]);
+    this.reviewsOfertaId.set(null);
+  }
+
+  eliminarResena(id: string): void {
+    if (confirm('¿Estás seguro de que quieres eliminar esta reseña?')) {
+      this.resenaService.deleteResena(id).subscribe({
+        next: () => {
+          this.activeReviews.update(actuales => actuales.filter(r => r._id !== id));
+        },
+        error: (err) => {
+          console.error('Error deleting review:', err);
+          alert('No se pudo eliminar la reseña.');
+        }
+      });
+    }
   }
 }
